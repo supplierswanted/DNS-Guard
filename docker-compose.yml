@@ -1,0 +1,72 @@
+services:
+  recursive-backend:
+    image: mvance/unbound:1.21.1
+    restart: unless-stopped
+    networks:
+      dns:
+        ipv4_address: 172.28.0.2
+    healthcheck:
+      test: ["CMD-SHELL", "unbound-checkconf /opt/unbound/etc/unbound/unbound.conf >/dev/null && unbound-host -C /opt/unbound/etc/unbound/unbound.conf example.com >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+
+    volumes:
+      - ./docker/unbound/unbound.conf:/opt/unbound/etc/unbound/unbound.conf:ro
+
+  recursive-backend-2:
+    image: mvance/unbound:1.21.1
+    restart: unless-stopped
+    networks:
+      dns:
+        ipv4_address: 172.28.0.3
+    healthcheck:
+      test: ["CMD-SHELL", "unbound-checkconf /opt/unbound/etc/unbound/unbound.conf >/dev/null && unbound-host -C /opt/unbound/etc/unbound/unbound.conf example.com >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    volumes:
+      - ./docker/unbound/unbound.conf:/opt/unbound/etc/unbound/unbound.conf:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+  dns-guard:
+    build:
+      context: .
+      dockerfile: Dockerfile.runtime
+    depends_on:
+      recursive-backend:
+        condition: service_healthy
+      recursive-backend-2:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      dns: {}
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 'upstream_ipv4=172.28.0.2' /opt/dnsguard/config/loopback.conf"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 128M
+    # No host port is published. Host DNS settings remain untouched.
+
+networks:
+  dns:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

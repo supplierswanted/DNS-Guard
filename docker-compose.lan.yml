@@ -1,0 +1,6 @@
+services:
+  dns-guard:
+    # Explicit opt-in only. Verify that host port 53 is free first.
+    ports:
+      - "${DNS_GUARD_BIND_ADDRESS:-127.0.0.1}:53:5354/udp"
+      - "${DNS_GUARD_BIND_ADDRESS:-127.0.0.1}:53:5354/tcp"

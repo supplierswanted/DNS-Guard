@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="DNSGuardControl.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="DNS Guard">
+    <Grid x:Name="RootGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="208" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Padding="16"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="DNS GUARD" FontSize="18" FontWeight="SemiBold"
+                               Margin="8,8,8,20" />
+                    <Button Content="Overview" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left" Click="OnOverviewClick" />
+                    <Button Content="Activity" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left" Click="OnActivityClick" />
+                    <Button Content="Blocklist" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left" Click="OnBlocklistClick" />
+                    <Button Content="Settings" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left" Click="OnSettingsClick" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Spacing="6">
+                    <TextBlock Text="Appearance" FontWeight="SemiBold" Margin="8,0,8,0" />
+                    <ComboBox x:Name="ThemeSelector" SelectedIndex="0"
+                              SelectionChanged="OnThemeChanged"
+                              AutomationProperties.Name="Color theme">
+                        <ComboBoxItem Content="System" />
+                        <ComboBoxItem Content="Light" />
+                        <ComboBoxItem Content="Dark" />
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+            <StackPanel Margin="28,24,28,12" Spacing="12">
+                <TextBlock x:Name="PageTitle" Text="Overview" FontSize="28"
+                           FontWeight="SemiBold" />
+                <Border Padding="12" CornerRadius="4"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <TextBlock x:Name="StatusText" Text="Ready." TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <Grid Margin="28,8,28,28">
+                    <StackPanel x:Name="OverviewPage" Spacing="16">
+                        <Border Padding="18" CornerRadius="4"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Service" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock x:Name="ServiceStateText"
+                                           Text="Checking service status..." />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Refresh" Click="OnRefreshClick" />
+                                    <Button x:Name="StartButton" Content="Start"
+                                            Click="OnStartClick" IsEnabled="False" />
+                                    <Button x:Name="StopButton" Content="Stop"
+                                            Click="OnStopClick" IsEnabled="False" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Padding="18" CornerRadius="4"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="DNS query statistics" FontSize="20"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="Unavailable: the service does not currently expose query counters to this local UI."
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Padding="18" CornerRadius="4"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Recent blocks" FontSize="20"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="No block-event stream is available. DNS Guard does not expose recent domain events to this UI."
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel x:Name="ActivityPage" Spacing="16" Visibility="Collapsed">
+                        <TextBlock Text="Activity" FontSize="22" FontWeight="SemiBold" />
+                        <Border Padding="18" CornerRadius="4"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <TextBlock Text="Activity is unavailable because the DNS Guard service does not currently provide a privacy-preserving event stream. No DNS history is collected by this UI."
+                                       TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel x:Name="BlocklistPage" Spacing="16" Visibility="Collapsed">
+                        <TextBlock Text="Block or allow a domain" FontSize="22"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Rules are written to Guard-managed lists and are reloaded automatically after validated file changes, usually within one second."
+                                   TextWrapping="Wrap" />
+                        <TextBox x:Name="DomainBox" Header="Domain"
+                                 PlaceholderText="example.com" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Block" Click="OnBlockClick" />
+                            <Button Content="Unblock" Click="OnUnblockClick" />
+                            <Button Content="Verify with DNS query" Click="OnVerifyDnsClick" />
+                        </StackPanel>
+                        <TextBlock Text="Verification sends a real UDP query to the configured IPv4 loopback listener. A matching response shape is not proof of policy origin; upstream answers can look the same."
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="SettingsPage" Spacing="16" Visibility="Collapsed">
+                        <TextBlock Text="Settings" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Text="Configuration values are read-only here. Changing the selected file does not reconfigure the running service."
+                                   TextWrapping="Wrap" />
+                        <TextBox x:Name="ConfigPathBox" Header="Configuration file"
+                                 PlaceholderText="C:\ProgramData\DNSGuard\guard.conf" />
+                        <Button Content="Load configuration" HorizontalAlignment="Left"
+                                Click="OnLoadConfigClick" />
+                        <Border Padding="18" CornerRadius="4"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="ListenText" Text="Listen: not loaded"
+                                           TextWrapping="Wrap" />
+                                <TextBlock x:Name="UpstreamText" Text="Upstream: not loaded"
+                                           TextWrapping="Wrap" />
+                                <TextBlock x:Name="FeedText" Text="Feed status: not loaded"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="DNS Guard controls only requests sent to its configured listener. System DNS settings, firewall rules, browser policies, and encrypted browser DNS are not changed or guaranteed to be monitored."
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

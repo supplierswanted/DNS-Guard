@@ -1,0 +1,15 @@
+build*/
+\.superpowers/
+docker-compose.yml
+docker-build.log
+.vscode/
+bench/results/
+**/__pycache__/
+*.pyc
+app/WinUI3/
+*.user
+*.suo
+*.vsidx
+**/Generated Files/
+**/packages/
+**/x64/

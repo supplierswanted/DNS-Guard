@@ -1,0 +1,28 @@
+FROM debian:bookworm-slim AS build
+
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+    g++ cmake ninja-build \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY CMakeLists.txt ./
+COPY include/ ./include/
+COPY src/ ./src/
+COPY app/DNSGuardMain.cpp ./app/DNSGuardMain.cpp
+COPY config/ ./config/
+RUN cmake -S . -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DDNS_BENCHMARKS=OFF \
+    && cmake --build /build --target dns_guard --parallel 4
+
+FROM debian:bookworm-slim
+
+RUN useradd --system --uid 10001 --no-create-home dnsguard
+WORKDIR /opt/dnsguard
+COPY --from=build /build/dns_guard /opt/dnsguard/dns_guard
+COPY docker/guard/container.conf /opt/dnsguard/config/loopback.conf
+COPY docker/guard/blocked.txt /opt/dnsguard/config/blocked.txt
+COPY docker/guard/allowed.txt /opt/dnsguard/config/allowed.txt
+COPY docker/guard/feed.txt /opt/dnsguard/config/feed.txt
+RUN chown -R dnsguard:dnsguard /opt/dnsguard
+USER dnsguard
+EXPOSE 5354/udp 5354/tcp
+ENTRYPOINT ["/opt/dnsguard/dns_guard", "/opt/dnsguard/config/loopback.conf"]

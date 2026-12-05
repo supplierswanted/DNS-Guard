@@ -1,0 +1,19 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+    g++ cmake ninja-build >/dev/null \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY CMakeLists.txt ./
+COPY include/ ./include/
+COPY src/ ./src/
+COPY app/DNSGuardMain.cpp app/DNSMonitorMain.cpp ./app/
+COPY config/ ./config/
+COPY tests/ ./tests/
+ARG RUN_TESTS=1
+RUN cmake -S . -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build /build --parallel 4 \
+    && if [ "$RUN_TESTS" = "1" ]; then ctest --test-dir /build --output-on-failure; fi
+
+CMD ["ctest", "--test-dir", "/build", "--output-on-failure"]

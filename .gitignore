@@ -1,0 +1,39 @@
+# Build and editor output
+build*/
+out/
+dist/
+.vscode/
+.idea/
+*.exe
+*.dll
+*.obj
+*.o
+*.pdb
+
+# Local state and generated reports
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+*.previous
+*.previous-*
+*.next-*
+*.swap-*
+.dns-guard-check-*.conf
+coverage/
+.superpowers/
+node_modules/
+bench/results/
+*.pyc
+__pycache__/
+.pytest_cache/
+docs/superpowers/
+app/WinUI3/**/packages/
+app/WinUI3/**/[Dd]ebug/
+app/WinUI3/**/[Rr]elease/
+app/WinUI3/**/x64/
+app/WinUI3/**/Generated Files/
+app/WinUI3/**/.vs/
+app/WinUI3/**/*.user
+app/WinUI3/**/*.suo
